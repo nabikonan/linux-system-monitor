@@ -1,0 +1,60 @@
+# ==============================================================================
+#  FICHIER DE SERVICE SYSTEMD
+#  Fichier : /etc/systemd/system/system_monitor.service
+#
+#  Ce fichier permet au script maintenance_systeme.sh de se lancer
+#  automatiquement à chaque démarrage de l'ordinateur.
+#
+#  INSTALLATION (à faire une seule fois, en tant que root) :
+#  ---------------------------------------------------------
+#  1. Copiez le script dans un emplacement permanent :
+#       sudo cp system_monitor.sh /usr/local/bin/
+#       sudo chmod +x /usr/local/bin/system_monitor.sh
+#
+#  2. Copiez ce fichier service :
+#       sudo cp system_monitor.service /etc/systemd/system/
+#
+#  3. Activez et démarrez le service :
+#       sudo systemctl daemon-reload
+#       sudo systemctl enable system_monitor.service
+#       sudo systemctl start system_monitor.service
+#
+#  COMMANDES UTILES :
+#  ---------------------------------------------------------
+#  Voir l'état du service     : sudo systemctl status system_monitor
+#  Voir les logs en direct    : sudo journalctl -u system_monitor -f
+#  Arrêter le service         : sudo systemctl stop system_monitor
+#  Désactiver le démarrage    : sudo systemctl disable system_monitor
+# ==============================================================================
+
+[Unit]
+# Description affichée dans les logs système
+Description=Script de Maintenance et Monitoring Système
+
+# Ce service démarre APRÈS que le réseau soit disponible
+# (nécessaire pour envoyer les e-mails de rapport)
+After=network.target
+
+[Service]
+# Type "simple" = le processus principal est le script lui-même
+Type=simple
+
+# Chemin vers le script à exécuter
+ExecStart=/usr/local/bin/system_monitor.sh
+
+# Redémarre automatiquement le service s'il s'arrête de façon inattendue
+Restart=on-failure
+
+# Attend 10 secondes avant de tenter un redémarrage
+RestartSec=10
+
+# Le script nécessite les droits root pour installer des logiciels
+User=root
+
+# Redirige la sortie vers le journal systemd (visible avec journalctl)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+# "multi-user.target" = démarre lors d'un démarrage normal du système
+WantedBy=multi-user.target
